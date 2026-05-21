@@ -11,6 +11,7 @@ import { KpiCardComponent } from '../../shared/components/kpi-card/kpi-card.comp
 import { ChipComponent } from '../../shared/components/chip/chip.component';
 import { PatientService } from '../../core/services/patient.service';
 import { StatistiqueService } from '../../core/services/statistique.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Patient } from '../../core/models/patient.model';
 
 interface ChartBar {
@@ -28,6 +29,8 @@ interface ChartBar {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent implements OnInit {
+  readonly auth = inject(AuthService);
+
   private patientSvc = inject(PatientService);
   private statSvc = inject(StatistiqueService);
   private cdr = inject(ChangeDetectorRef);
