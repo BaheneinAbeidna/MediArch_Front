@@ -26,3 +26,34 @@ export interface SearchPatient {
   status: StatusVariant;
   statusLabel: string;
 }
+
+export type PatientSex = 'MASCULIN' | 'FEMININ';
+
+export interface PatientRequest {
+  nom: string;
+  prenom: string;
+  dateNaissance: string;
+  sexe: PatientSex;
+  groupeSanguin: string;
+  telephone: string;
+  adresse: string;
+  allergies?: string;
+  antecedentsMedicaux?: string;
+  medecinReferentId: number;
+}
+
+export interface PatientResponse {
+  id?: number;
+  ipp?: string;
+  nom?: string;
+  prenom?: string;
+  dateNaissance?: string;
+  sexe?: PatientSex | string;
+  groupeSanguin?: string;
+  telephone?: string;
+  adresse?: string;
+  allergies?: string;
+  antecedentsMedicaux?: string;
+  medecinReferentId?: number;
+  [key: string]: unknown;
+}

@@ -3,7 +3,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { API_ENDPOINTS } from '../config/api-endpoints';
 import { apiUrl } from '../config/api-url';
-import { Patient, SearchPatient } from '../models/patient.model';
+import {
+  Patient,
+  PatientRequest,
+  PatientResponse,
+  SearchPatient,
+} from '../models/patient.model';
 import { AnalyseForm, ImagingItem, PatientAnalyse } from '../models/consultation.model';
 import { PatientSearchParams } from '../models/search-params.model';
 import { PageResponse, PatientPageParams } from '../models/page.model';
@@ -75,8 +80,10 @@ export class PatientService {
     return this.getPatientById(id);
   }
 
-  createPatient(payload: Record<string, unknown>): Observable<unknown> {
-    return this.http.post(apiUrl(API_ENDPOINTS.patients.create), payload);
+  createPatient(payload: PatientRequest): Observable<Patient> {
+    return this.http
+      .post<PatientResponse>(apiUrl(API_ENDPOINTS.patients.create), payload)
+      .pipe(map((data) => mapApiPatient(data)));
   }
 
   updatePatient(
