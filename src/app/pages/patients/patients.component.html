@@ -2,7 +2,12 @@
 <div class="page-header">
   <div>
     <h2 class="page-title">Dossiers Patients</h2>
-    <p class="page-subtitle">15 420 patients enregistrés</p>
+    <p class="page-subtitle">
+      <ng-container *ngIf="patientCount() !== null; else countLoading">
+        {{ patientCount() | number:'1.0-0':'fr-FR' }} patients enregistrés
+      </ng-container>
+      <ng-template #countLoading>Chargement…</ng-template>
+    </p>
   </div>
   <div class="page-actions">
     <a class="btn-outline" routerLink="/search">
@@ -50,8 +55,12 @@
   </div>
 </div>
 
+<div *ngIf="error()" class="card" style="padding:16px;color:#DC2626">{{ error() }}</div>
+
 <!-- Table -->
 <div class="card">
+  <p *ngIf="loading()" style="padding:24px;text-align:center;color:#64748B">Chargement des patients…</p>
+  <ng-container *ngIf="!loading()">
   <table class="data-table">
     <thead>
       <tr>
@@ -99,14 +108,32 @@
   <!-- Pagination -->
   <div class="pagination">
     <span class="pagination__info">
-      Affichage 1–{{ filteredPatients().length }} sur 15 420 patients
+      Affichage {{ rangeStart }}–{{ rangeEnd }} sur {{ totalElements() | number:'1.0-0':'fr-FR' }} patients
     </span>
     <div class="pagination__controls">
-      <button class="btn-outline" style="padding:5px 12px;font-size:12px" type="button">← Préc.</button>
-      <button class="btn-outline active-page" style="padding:5px 12px;font-size:12px" type="button">1</button>
-      <button class="btn-outline" style="padding:5px 12px;font-size:12px" type="button">2</button>
-      <button class="btn-outline" style="padding:5px 12px;font-size:12px" type="button">3</button>
-      <button class="btn-outline" style="padding:5px 12px;font-size:12px" type="button">Suiv. →</button>
+      <button
+        class="btn-outline"
+        style="padding:5px 12px;font-size:12px"
+        type="button"
+        [disabled]="page() === 0"
+        (click)="goToPage(page() - 1)"
+      >← Préc.</button>
+      <button
+        *ngFor="let p of pageNumbers"
+        class="btn-outline"
+        [class.active-page]="p === page()"
+        style="padding:5px 12px;font-size:12px"
+        type="button"
+        (click)="goToPage(p)"
+      >{{ p + 1 }}</button>
+      <button
+        class="btn-outline"
+        style="padding:5px 12px;font-size:12px"
+        type="button"
+        [disabled]="page() >= totalPages() - 1"
+        (click)="goToPage(page() + 1)"
+      >Suiv. →</button>
     </div>
   </div>
+  </ng-container>
 </div>

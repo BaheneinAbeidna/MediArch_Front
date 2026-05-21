@@ -27,26 +27,68 @@ export class PatientsComponent implements OnInit {
   private patientSvc = inject(PatientService);
   private cdr = inject(ChangeDetectorRef);
 
+  readonly pageSize = 10;
+
   allPatients: Patient[] = [];
   filteredPatients = signal<Patient[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
+
+  patientCount = signal<number | null>(null);
+  page = signal(0);
+  totalElements = signal(0);
+  totalPages = signal(0);
 
   searchQuery = '';
   selectedService = '';
   activeFilter: FilterStatus = 'all';
 
   readonly filters: { key: FilterStatus; label: string }[] = [
-    { key: 'all',         label: 'Tous' },
-    { key: 'actif',       label: 'Actif' },
+    { key: 'all', label: 'Tous' },
+    { key: 'actif', label: 'Actif' },
     { key: 'hospitalise', label: 'Hospitalisé' },
-    { key: 'archive',     label: 'Archivé' },
+    { key: 'archive', label: 'Archivé' },
   ];
 
-  readonly services = ['Tous les services', 'Médecine Interne', 'Pédiatrie', 'Urgences', 'Cardiologie', 'Gynécologie'];
+  readonly services = [
+    'Tous les services',
+    'Médecine Interne',
+    'Pédiatrie',
+    'Urgences',
+    'Cardiologie',
+    'Gynécologie',
+  ];
 
   ngOnInit(): void {
-    this.loadPatients();
+    this.patientSvc.getPatientCount().subscribe({
+      next: (count) => {
+        this.patientCount.set(count);
+        this.cdr.markForCheck();
+      },
+    });
+    this.loadPatients(0);
+  }
+
+  get pageNumbers(): number[] {
+    const total = this.totalPages();
+    if (total <= 0) return [];
+    const current = this.page();
+    const maxVisible = 5;
+    let start = Math.max(0, current - 2);
+    let end = Math.min(total - 1, start + maxVisible - 1);
+    start = Math.max(0, end - maxVisible + 1);
+    const pages: number[] = [];
+    for (let i = start; i <= end; i++) pages.push(i);
+    return pages;
+  }
+
+  get rangeStart(): number {
+    if (this.totalElements() === 0) return 0;
+    return this.page() * this.pageSize + 1;
+  }
+
+  get rangeEnd(): number {
+    return Math.min((this.page() + 1) * this.pageSize, this.totalElements());
   }
 
   applyFilter(key: FilterStatus): void {
@@ -58,26 +100,38 @@ export class PatientsComponent implements OnInit {
     this.runFilter();
   }
 
+  goToPage(pageIndex: number): void {
+    if (pageIndex < 0 || pageIndex >= this.totalPages() || pageIndex === this.page()) {
+      return;
+    }
+    this.loadPatients(pageIndex);
+  }
+
   trackByIpp(_: number, p: Patient): string | number {
     return p.id ?? p.ipp;
   }
 
-  private loadPatients(): void {
+  private loadPatients(pageIndex: number): void {
     this.loading.set(true);
     this.error.set(null);
-    this.patientSvc.getPatients().subscribe({
-      next: (patients) => {
-        this.allPatients = patients;
-        this.runFilter();
-        this.loading.set(false);
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.error.set('Impossible de charger les patients.');
-        this.loading.set(false);
-        this.cdr.markForCheck();
-      },
-    });
+    this.patientSvc
+      .getPatientsPage({ page: pageIndex, size: this.pageSize, sort: 'nom,asc' })
+      .subscribe({
+        next: (res) => {
+          this.allPatients = res.content;
+          this.page.set(res.number);
+          this.totalElements.set(res.totalElements);
+          this.totalPages.set(res.totalPages);
+          this.runFilter();
+          this.loading.set(false);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.error.set('Impossible de charger les patients.');
+          this.loading.set(false);
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   private runFilter(): void {
@@ -86,7 +140,8 @@ export class PatientsComponent implements OnInit {
     if (this.searchQuery.trim()) {
       const q = this.searchQuery.toLowerCase();
       results = results.filter(
-        (p) => p.name.toLowerCase().includes(q) || p.ipp.toLowerCase().includes(q)
+        (p) =>
+          p.name.toLowerCase().includes(q) || p.ipp.toLowerCase().includes(q)
       );
     }
 

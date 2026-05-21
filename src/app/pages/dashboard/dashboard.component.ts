@@ -44,12 +44,14 @@ export class DashboardComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.patientSvc.getPatients().subscribe({
-      next: (patients) => {
-        this.recentPatients = patients.slice(0, 5);
-        this.cdr.markForCheck();
-      },
-    });
+    this.patientSvc
+      .getPatientsPage({ page: 0, size: 5, sort: 'createdAt,desc' })
+      .subscribe({
+        next: (res) => {
+          this.recentPatients = res.content;
+          this.cdr.markForCheck();
+        },
+      });
 
     this.statSvc.getDashboardStats().subscribe({
       next: () => this.cdr.markForCheck(),

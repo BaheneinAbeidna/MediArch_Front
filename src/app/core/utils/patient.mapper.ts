@@ -66,7 +66,10 @@ export function mapApiPatient(api: Record<string, unknown>): Patient {
     name,
     ipp: String(api['ipp'] ?? ''),
     dateOfBirth: formatDate(api['dateNaissance'] ?? api['dateOfBirth']),
-    gender: api['sexe'] === 'F' || api['gender'] === 'F' ? 'F' : 'M',
+    gender: (() => {
+      const sexe = String(api['sexe'] ?? api['gender'] ?? '').toUpperCase();
+      return sexe === 'F' || sexe === 'FEMININ' || sexe === 'FEMME' ? 'F' : 'M';
+    })(),
     bloodGroup: String(api['groupeSanguin'] ?? api['bloodGroup'] ?? ''),
     service: serviceName(api),
     status: mapStatusVariant(String(api['statut'] ?? api['status'] ?? '')),

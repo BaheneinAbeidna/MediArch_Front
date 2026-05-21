@@ -7,6 +7,7 @@ export const API_ENDPOINTS = {
 
   patients: {
     list: '/api/patients',
+    count: '/api/patients/count',
     detail: (id: number | string) => `/api/patients/${id}`,
     create: '/api/patients',
     update: (id: number | string) => `/api/patients/${id}`,

@@ -6,6 +6,7 @@ import { apiUrl } from '../config/api-url';
 import { Patient, SearchPatient } from '../models/patient.model';
 import { ImagingItem } from '../models/consultation.model';
 import { PatientSearchParams } from '../models/search-params.model';
+import { PageResponse, PatientPageParams } from '../models/page.model';
 import {
   mapApiImaging,
   mapApiPatient,
@@ -17,10 +18,47 @@ import {
 export class PatientService {
   private http = inject(HttpClient);
 
-  getPatients(): Observable<Patient[]> {
+  getPatientCount(): Observable<number> {
+    return this.http.get<number>(apiUrl(API_ENDPOINTS.patients.count));
+  }
+
+  getPatientsPage(
+    params: PatientPageParams = {}
+  ): Observable<PageResponse<Patient>> {
+    let httpParams = new HttpParams();
+    if (params.page != null) {
+      httpParams = httpParams.set('page', String(params.page));
+    }
+    if (params.size != null) {
+      httpParams = httpParams.set('size', String(params.size));
+    }
+    if (params.sort) {
+      httpParams = httpParams.set('sort', params.sort);
+    }
     return this.http
-      .get<unknown>(apiUrl(API_ENDPOINTS.patients.list))
-      .pipe(map((data) => mapApiPatientList(data)));
+      .get<PageResponse<Record<string, unknown>>>(
+        apiUrl(API_ENDPOINTS.patients.list),
+        { params: httpParams }
+      )
+      .pipe(
+        map((data) => ({
+          content: mapApiPatientList(data),
+          totalElements: data.totalElements ?? 0,
+          totalPages: data.totalPages ?? 0,
+          number: data.number ?? 0,
+          size: data.size ?? params.size ?? 0,
+          first: data.first ?? true,
+          last: data.last ?? true,
+          numberOfElements: data.numberOfElements ?? 0,
+          empty: data.empty ?? true,
+        }))
+      );
+  }
+
+  getPatients(): Observable<Patient[]> {
+    return this.getPatientsPage({ page: 0, size: 100, sort: 'nom,asc' }).pipe(
+      map((page) => page.content)
+    );
   }
 
   getPatientById(id: number | string): Observable<Record<string, unknown>> {
