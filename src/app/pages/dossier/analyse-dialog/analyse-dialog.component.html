@@ -1,0 +1,49 @@
+<div class="dialog-overlay" *ngIf="visible" (click)="close()">
+  <div class="dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="analyse-dialog-title">
+
+    <div class="dialog-header">
+      <div>
+        <h3 id="analyse-dialog-title">Nouvelle analyse</h3>
+        <p>Patient: {{ patientName }} — {{ patientIpp }}</p>
+      </div>
+      <button class="dialog-close" type="button" (click)="close()" aria-label="Fermer">×</button>
+    </div>
+
+    <div class="dialog-body" [formGroup]="form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Type d'analyse *</label>
+          <input class="form-input" formControlName="typeAnalyse" placeholder="Ex: Blood Test"/>
+        </div>
+        <div class="form-group">
+          <label>Date de réalisation</label>
+          <input class="form-input" type="date" formControlName="dateRealisation"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Laboratoire</label>
+        <input class="form-input" formControlName="laboratoire" placeholder="Ex: Lab1"/>
+      </div>
+
+      <div class="form-group">
+        <label>Résultats</label>
+        <textarea class="form-input" rows="5" formControlName="resultats" placeholder='Ex: {"iron": 15}'></textarea>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <span class="autosave-label">Résultats enregistrés dans le dossier patient</span>
+      <div class="dialog-actions">
+        <button class="btn-outline" type="button" (click)="close()">Annuler</button>
+        <button class="btn-primary" type="button" (click)="save()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Enregistrer
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

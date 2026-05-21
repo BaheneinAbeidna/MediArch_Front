@@ -12,13 +12,15 @@ import { PatientService } from '../../core/services/patient.service';
 import { ConsultationService } from '../../core/services/consultation.service';
 import { ChipComponent } from '../../shared/components/chip/chip.component';
 import { ConsultationDialogComponent } from './consultation-dialog/consultation-dialog.component';
+import { AnalyseDialogComponent } from './analyse-dialog/analyse-dialog.component';
 import {
+  AnalyseForm,
   Consultation,
   TimelineEvent,
   Medication,
   VitalSign,
-  LabResult,
   ImagingItem,
+  PatientAnalyse,
   PatientDocument,
   ConsultationForm,
 } from '../../core/models/consultation.model';
@@ -37,7 +39,7 @@ const TAB_CONFIG: { key: DossierTab; label: string }[] = [
 @Component({
   selector: 'app-dossier',
   standalone: true,
-  imports: [CommonModule, ChipComponent, ConsultationDialogComponent],
+  imports: [CommonModule, ChipComponent, ConsultationDialogComponent, AnalyseDialogComponent],
   templateUrl: './dossier.component.html',
   styleUrls: ['./dossier.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +53,7 @@ export class DossierComponent implements OnInit {
   readonly tabs = TAB_CONFIG;
   activeTab = signal<DossierTab>('resume');
   showDialog = signal(false);
+  showAnalyseDialog = signal(false);
 
   patientId!: number;
   patientDetails: any = null;
@@ -59,7 +62,7 @@ export class DossierComponent implements OnInit {
   timeline:  TimelineEvent[]   = [];
   medications: Medication[]     = [];
   vitals:    VitalSign[]       = [];
-  labResults: LabResult[]      = [];
+  analyses = signal<PatientAnalyse[]>([]);
   imaging:   ImagingItem[]     = [];
   documents: PatientDocument[] = [];
 
@@ -90,6 +93,11 @@ export class DossierComponent implements OnInit {
       this.imaging = res;
       this.cdr.markForCheck();
     });
+
+    this.patientSvc.getAnalyses(id).subscribe(res => {
+      this.analyses.set(res);
+      this.cdr.markForCheck();
+    });
   }
 
   selectTab(tab: DossierTab): void {
@@ -104,6 +112,14 @@ export class DossierComponent implements OnInit {
     this.showDialog.set(false);
   }
 
+  openAnalyseDialog(): void {
+    this.showAnalyseDialog.set(true);
+  }
+
+  closeAnalyseDialog(): void {
+    this.showAnalyseDialog.set(false);
+  }
+
   onConsultSaved(data: Partial<ConsultationForm>): void {
     if (!this.patientId) return;
 
@@ -113,10 +129,34 @@ export class DossierComponent implements OnInit {
     });
   }
 
-  labStatusVariant(status: string): 'green' | 'amber' | 'red' {
-    if (status === 'normal')     return 'green';
-    if (status === 'borderline') return 'amber';
-    return 'red';
+  onAnalyseSaved(data: Partial<AnalyseForm>): void {
+    if (!this.patientId) return;
+
+    this.patientSvc.createAnalyse(this.patientId, data).subscribe(() => {
+      this.loadPatientData(this.patientId);
+      this.closeAnalyseDialog();
+    });
+  }
+
+  formatAnalyseDate(date?: string): string {
+    if (!date) return 'N/A';
+    const parsed = new Date(date);
+    return Number.isNaN(parsed.getTime())
+      ? date
+      : parsed.toLocaleDateString('fr-FR');
+  }
+
+  formatAnalyseResult(resultats?: string): string {
+    if (!resultats) return 'Non renseigné';
+
+    try {
+      const parsed = JSON.parse(resultats) as Record<string, unknown>;
+      return Object.entries(parsed)
+        .map(([key, value]) => `${key}: ${String(value)}`)
+        .join(', ');
+    } catch {
+      return resultats;
+    }
   }
 
   trackByDate(_: number, t: TimelineEvent): string {
@@ -125,5 +165,9 @@ export class DossierComponent implements OnInit {
 
   trackByName(_: number, item: { name: string }): string {
     return item.name;
+  }
+
+  trackByAnalyse(_: number, item: PatientAnalyse): number | string {
+    return item.id ?? `${item.typeAnalyse}-${item.dateRealisation ?? ''}`;
   }
 }

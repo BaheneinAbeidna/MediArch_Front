@@ -4,11 +4,12 @@ import { Observable, map } from 'rxjs';
 import { API_ENDPOINTS } from '../config/api-endpoints';
 import { apiUrl } from '../config/api-url';
 import { Patient, SearchPatient } from '../models/patient.model';
-import { ImagingItem } from '../models/consultation.model';
+import { AnalyseForm, ImagingItem, PatientAnalyse } from '../models/consultation.model';
 import { PatientSearchParams } from '../models/search-params.model';
 import { PageResponse, PatientPageParams } from '../models/page.model';
 import {
   mapApiImaging,
+  mapApiAnalyse,
   mapApiPatient,
   mapApiPatientList,
   mapApiSearchList,
@@ -134,6 +135,35 @@ export class PatientService {
     return apiUrl(API_ENDPOINTS.imageries.file(id));
   }
 
+  getAnalyses(patientId: number | string): Observable<PatientAnalyse[]> {
+    return this.http
+      .get<unknown>(apiUrl(API_ENDPOINTS.analyses.listByPatient(patientId)))
+      .pipe(
+        map((data) => {
+          const list = Array.isArray(data)
+            ? data
+            : Array.isArray((data as { content?: unknown[] })?.content)
+              ? (data as { content: unknown[] }).content
+              : [];
+          return list.map((item) =>
+            mapApiAnalyse(item as Record<string, unknown>)
+          );
+        })
+      );
+  }
+
+  createAnalyse(
+    patientId: number | string,
+    payload: Partial<AnalyseForm> | Record<string, unknown>
+  ): Observable<PatientAnalyse> {
+    return this.http
+      .post<Record<string, unknown>>(
+        apiUrl(API_ENDPOINTS.analyses.createByPatient(patientId)),
+        this.toAnalysePayload(payload)
+      )
+      .pipe(map((data) => mapApiAnalyse(data)));
+  }
+
   private mapPatientCount(data: unknown): number {
     if (typeof data === 'number') {
       return data;
@@ -159,5 +189,17 @@ export class PatientService {
     }
 
     return 0;
+  }
+
+  private toAnalysePayload(
+    payload: Partial<AnalyseForm> | Record<string, unknown>
+  ): Record<string, unknown> {
+    const p = payload as Record<string, unknown>;
+    return {
+      typeAnalyse: p['typeAnalyse'],
+      resultats: p['resultats'] || undefined,
+      dateRealisation: p['dateRealisation'] || undefined,
+      laboratoire: p['laboratoire'] || undefined,
+    };
   }
 }

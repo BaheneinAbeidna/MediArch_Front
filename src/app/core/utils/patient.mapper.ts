@@ -2,6 +2,7 @@ import { Patient, SearchPatient, StatusVariant } from '../models/patient.model';
 import {
   Consultation,
   ImagingItem,
+  PatientAnalyse,
 } from '../models/consultation.model';
 
 const AVATAR_COLORS = [
@@ -159,6 +160,25 @@ export function mapApiImaging(api: Record<string, unknown>): ImagingItem {
     title: String(api['titre'] ?? api['title'] ?? api['libelle'] ?? 'Imagerie'),
     date: formatDate(api['date'] ?? api['dateExamen'] ?? api['createdAt']),
     doctor: String(api['medecin'] ?? api['doctor'] ?? ''),
+  };
+}
+
+export function mapApiAnalyse(api: Record<string, unknown>): PatientAnalyse {
+  return {
+    id: api['id'] == null ? undefined : Number(api['id']),
+    typeAnalyse: String(api['typeAnalyse'] ?? api['type'] ?? api['name'] ?? ''),
+    resultats:
+      api['resultats'] == null
+        ? undefined
+        : typeof api['resultats'] === 'string'
+          ? api['resultats']
+          : JSON.stringify(api['resultats']),
+    dateRealisation:
+      api['dateRealisation'] == null
+        ? undefined
+        : String(api['dateRealisation']),
+    laboratoire:
+      api['laboratoire'] == null ? undefined : String(api['laboratoire']),
   };
 }
 

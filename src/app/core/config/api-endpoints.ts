@@ -35,6 +35,13 @@ export const API_ENDPOINTS = {
     file: (id: number | string) => `/api/imageries/${id}/file`,
   },
 
+  analyses: {
+    listByPatient: (patientId: number | string) =>
+      `/api/patients/${patientId}/analyses`,
+    createByPatient: (patientId: number | string) =>
+      `/api/patients/${patientId}/analyses`,
+  },
+
   export: {
     csv: '/api/export/csv',
   },

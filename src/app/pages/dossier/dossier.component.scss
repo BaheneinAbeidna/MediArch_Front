@@ -170,6 +170,19 @@
   color: var(--gray-600);
 }
 
+/* Analyses */
+.empty-state {
+  padding: 18px 0 4px;
+  color: var(--gray-400);
+  font-size: 13px;
+}
+
+.analyse-result {
+  max-width: 420px;
+  white-space: normal;
+  word-break: break-word;
+}
+
 /* Documents */
 .doc-list {
   display: flex;

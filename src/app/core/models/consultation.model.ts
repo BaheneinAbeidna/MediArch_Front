@@ -45,6 +45,21 @@ export interface LabResult {
   statusLabel: string;
 }
 
+export interface PatientAnalyse {
+  id?: number;
+  typeAnalyse: string;
+  resultats?: string;
+  dateRealisation?: string;
+  laboratoire?: string;
+}
+
+export interface AnalyseForm {
+  typeAnalyse: string;
+  resultats: string;
+  dateRealisation: string;
+  laboratoire: string;
+}
+
 export interface ImagingItem {
   type: 'radio' | 'irm' | 'scanner';
   typeLabel: string;

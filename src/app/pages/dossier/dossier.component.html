@@ -184,28 +184,27 @@
 <div *ngIf="activeTab() === 'bio'">
   <div class="card">
     <div class="card-header">
-      <span class="card-title">Résultats biologiques — 10/03/2025</span>
-      <button class="btn-outline" style="font-size:12px;padding:6px 12px" type="button">+ Nouvelle analyse</button>
+      <span class="card-title">Analyses biologiques</span>
+      <button class="btn-outline" style="font-size:12px;padding:6px 12px" type="button" (click)="openAnalyseDialog()">
+        + Nouvelle analyse
+      </button>
     </div>
-    <table class="data-table">
+    <p *ngIf="analyses().length === 0" class="empty-state">Aucune analyse enregistrée pour ce patient.</p>
+    <table class="data-table" *ngIf="analyses().length > 0">
       <thead>
         <tr>
           <th>Analyse</th>
           <th>Résultat</th>
-          <th>Unité</th>
-          <th>Valeurs normales</th>
-          <th>Statut</th>
+          <th>Date</th>
+          <th>Laboratoire</th>
         </tr>
       </thead>
       <tbody>
-        <tr class="lab-row" *ngFor="let r of labResults; trackBy: trackByName">
-          <td>{{ r.name }}</td>
-          <td [ngClass]="r.status">{{ r.value }}</td>
-          <td>{{ r.unit }}</td>
-          <td>{{ r.normalRange }}</td>
-          <td>
-            <app-chip [label]="r.statusLabel" [variant]="labStatusVariant(r.status)" />
-          </td>
+        <tr class="lab-row" *ngFor="let analyse of analyses(); trackBy: trackByAnalyse">
+          <td>{{ analyse.typeAnalyse }}</td>
+          <td class="analyse-result">{{ formatAnalyseResult(analyse.resultats) }}</td>
+          <td>{{ formatAnalyseDate(analyse.dateRealisation) }}</td>
+          <td>{{ analyse.laboratoire || 'N/A' }}</td>
         </tr>
       </tbody>
     </table>
@@ -270,4 +269,12 @@
   [patientIpp]="patientDetails?.ipp"
   (closed)="closeDialog()"
   (saved)="onConsultSaved($event)"
+/>
+
+<app-analyse-dialog
+  [visible]="showAnalyseDialog()"
+  [patientName]="patientDetails?.prenom + ' ' + patientDetails?.nom"
+  [patientIpp]="patientDetails?.ipp"
+  (closed)="closeAnalyseDialog()"
+  (saved)="onAnalyseSaved($event)"
 />
