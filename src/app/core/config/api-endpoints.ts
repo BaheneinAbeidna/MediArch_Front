@@ -14,6 +14,10 @@ export const API_ENDPOINTS = {
     search: '/api/patients/search',
   },
 
+  medecins: {
+    list: '/api/medecins',
+  },
+
   consultations: {
     listByPatient: (patientId: number | string) =>
       `/api/patients/${patientId}/consultations`,

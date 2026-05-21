@@ -64,10 +64,13 @@ export interface PatientDocument {
 
 export interface ConsultationForm {
   dateTime: string;
-  doctor: string;
+  medecinId: number | string;
   diagnosisCode: string;
+  diagnosisLabel: string;
   treatment: string;
   notes: string;
-  status: 'stable' | 'observation' | 'critique';
   nextAppointment: string;
+  bloodPressure: string;
+  temperature: number | string | null;
+  heartRate: number | string | null;
 }

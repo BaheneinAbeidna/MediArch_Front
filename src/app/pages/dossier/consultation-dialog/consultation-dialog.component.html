@@ -20,21 +20,31 @@
         </div>
         <div class="form-group">
           <label>Médecin *</label>
-          <select class="form-select" formControlName="doctor">
-            <option>Dr. Mariam Ba</option>
-            <option>Dr. Fall</option>
-            <option>Dr. Niang</option>
+          <select class="form-select" formControlName="medecinId" [disabled]="loadingMedecins || medecins.length === 0">
+            <option value="" disabled>
+              {{ loadingMedecins ? 'Chargement...' : 'Sélectionner un médecin' }}
+            </option>
+            <option *ngFor="let medecin of medecins" [value]="medecin.id">
+              {{ doctorLabel(medecin) }}
+            </option>
           </select>
+          <p class="form-error" *ngIf="medecinsError">{{ medecinsError }}</p>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Code CIM-10</label>
+          <input class="form-input" formControlName="diagnosisCode" placeholder="Ex: J10"/>
+        </div>
+        <div class="form-group">
+          <label>Diagnostic</label>
+          <input class="form-input" formControlName="diagnosisLabel" placeholder="Ex: Grippe"/>
         </div>
       </div>
 
       <div class="form-group">
-        <label>Diagnostic CIM-10 *</label>
-        <input class="form-input" formControlName="diagnosisCode" placeholder="Rechercher un code CIM-10..."/>
-      </div>
-
-      <div class="form-group">
-        <label>Traitement prescrit *</label>
+        <label>Traitement prescrit</label>
         <textarea class="form-input" rows="3" formControlName="treatment"
           placeholder="Médicaments, posologie, durée..."></textarea>
       </div>
@@ -47,18 +57,19 @@
 
       <div class="form-row">
         <div class="form-group">
-          <label>Statut du patient *</label>
-          <div class="radio-group">
-            <label class="radio-label">
-              <input type="radio" formControlName="status" value="stable"/> Stable
-            </label>
-            <label class="radio-label">
-              <input type="radio" formControlName="status" value="observation"/> En observation
-            </label>
-            <label class="radio-label">
-              <input type="radio" formControlName="status" value="critique"/> Critique
-            </label>
-          </div>
+          <label>Tension artérielle</label>
+          <input class="form-input" formControlName="bloodPressure" placeholder="Ex: 120/80"/>
+        </div>
+        <div class="form-group">
+          <label>Température</label>
+          <input class="form-input" type="number" step="0.1" formControlName="temperature" placeholder="Ex: 37.5"/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fréquence cardiaque</label>
+          <input class="form-input" type="number" formControlName="heartRate" placeholder="Ex: 80"/>
         </div>
         <div class="form-group">
           <label>Prochain RDV</label>
@@ -73,7 +84,7 @@
       <span class="autosave-label">💾 Sauvegarde automatique activée</span>
       <div class="dialog-actions">
         <button class="btn-outline" type="button" (click)="close()">Annuler</button>
-        <button class="btn-primary" type="button" (click)="save()">
+        <button class="btn-primary" type="button" (click)="save()" [disabled]="loadingMedecins || medecins.length === 0">
           <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
             <polyline points="20 6 9 17 4 12"/>
           </svg>

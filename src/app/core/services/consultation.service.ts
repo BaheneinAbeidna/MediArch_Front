@@ -63,14 +63,37 @@ export class ConsultationService {
   ): Record<string, unknown> {
     const p = payload as Record<string, unknown>;
     return {
-      dateConsultation: p['dateTime'] ?? p['dateConsultation'],
-      medecin: p['doctor'] ?? p['medecin'],
+      medecinId: this.toNumber(p['medecinId']),
+      dateConsultation: this.toLocalDateTime(p['dateTime'] ?? p['dateConsultation']),
       diagnosticCim10: p['diagnosisCode'] ?? p['diagnosticCim10'] ?? p['codeCim10'],
-      diagnosticLibelle: p['diagnosis'] ?? p['diagnosticLibelle'] ?? p['diagnostic'],
+      diagnosticLibelle:
+        p['diagnosisLabel'] ??
+        p['diagnosis'] ??
+        p['diagnosticLibelle'] ??
+        p['diagnostic'],
       traitement: p['treatment'] ?? p['traitement'],
       notes: p['notes'],
-      statut: p['status'] ?? p['statut'],
       prochainRdv: p['nextAppointment'] ?? p['prochainRdv'] ?? p['prochainRendezVous'],
+      tensionArterielle: p['bloodPressure'] ?? p['tensionArterielle'],
+      temperature: this.toNumber(p['temperature']),
+      frequenceCardiaque: this.toNumber(p['heartRate'] ?? p['frequenceCardiaque']),
     };
+  }
+
+  private toNumber(value: unknown): number | undefined {
+    if (value === null || value === undefined || value === '') {
+      return undefined;
+    }
+
+    const numberValue = Number(value);
+    return Number.isNaN(numberValue) ? undefined : numberValue;
+  }
+
+  private toLocalDateTime(value: unknown): unknown {
+    if (typeof value !== 'string') {
+      return value;
+    }
+
+    return value.length === 16 ? `${value}:00` : value;
   }
 }
