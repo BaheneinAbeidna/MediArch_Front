@@ -135,6 +135,36 @@
   margin-bottom: 12px;
 }
 
+.consult-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.consult-meta-item {
+  padding: 8px 10px;
+  background: var(--gray-50);
+  border-radius: 8px;
+
+  span,
+  strong {
+    display: block;
+  }
+
+  span {
+    font-size: 11px;
+    color: var(--gray-400);
+    margin-bottom: 3px;
+  }
+
+  strong {
+    font-size: 13px;
+    color: var(--navy);
+    font-weight: 600;
+  }
+}
+
 .consult-notes {
   font-size: 13px;
   color: var(--gray-600);

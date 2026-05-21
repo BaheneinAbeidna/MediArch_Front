@@ -107,16 +107,37 @@ export function mapApiSearchPatient(api: Record<string, unknown>): SearchPatient
 export function mapApiConsultation(api: Record<string, unknown>): Consultation {
   const statut = String(api['statut'] ?? api['status'] ?? 'Stable');
   return {
+    id: api['id'] == null ? undefined : Number(api['id']),
     date: formatDate(api['dateConsultation'] ?? api['date'] ?? api['dateTime']),
     doctor: String(api['medecin'] ?? api['doctor'] ?? api['medecinNom'] ?? ''),
-    diagnosisCode: String(api['codeCim10'] ?? api['diagnosisCode'] ?? ''),
+    diagnosisCode: String(
+      api['diagnosticCim10'] ?? api['codeCim10'] ?? api['diagnosisCode'] ?? ''
+    ),
     diagnosis: String(
-      api['diagnostic'] ?? api['diagnosis'] ?? api['diagnosisCode'] ?? ''
+      api['diagnosticLibelle'] ??
+        api['diagnostic'] ??
+        api['diagnosis'] ??
+        api['diagnosisCode'] ??
+        ''
     ),
     treatment: String(api['traitement'] ?? api['treatment'] ?? ''),
     notes: api['notes'] != null ? String(api['notes']) : undefined,
     status: statut,
     statusColor: mapStatusVariant(statut),
+    nextAppointment:
+      api['prochainRdv'] != null || api['prochainRendezVous'] != null
+        ? formatDate(api['prochainRdv'] ?? api['prochainRendezVous'])
+        : undefined,
+    bloodPressure:
+      api['tensionArterielle'] != null
+        ? String(api['tensionArterielle'])
+        : undefined,
+    temperature:
+      api['temperature'] != null ? String(api['temperature']) : undefined,
+    heartRate:
+      api['frequenceCardiaque'] != null
+        ? String(api['frequenceCardiaque'])
+        : undefined,
   };
 }
 

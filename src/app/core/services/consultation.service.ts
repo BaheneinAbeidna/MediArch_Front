@@ -6,6 +6,13 @@ import { apiUrl } from '../config/api-url';
 import { Consultation, ConsultationForm } from '../models/consultation.model';
 import { mapApiConsultation } from '../utils/patient.mapper';
 
+function consultationTime(item: unknown): number {
+  const api = item as Record<string, unknown>;
+  const raw = api['dateConsultation'] ?? api['date'] ?? api['dateTime'];
+  const time = raw ? new Date(String(raw)).getTime() : 0;
+  return Number.isNaN(time) ? 0 : time;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ConsultationService {
   private http = inject(HttpClient);
@@ -20,9 +27,9 @@ export class ConsultationService {
             : Array.isArray((data as { content?: unknown[] })?.content)
               ? (data as { content: unknown[] }).content
               : [];
-          return list.map((item) =>
-            mapApiConsultation(item as Record<string, unknown>)
-          );
+          return [...list]
+            .sort((a, b) => consultationTime(b) - consultationTime(a))
+            .map((item) => mapApiConsultation(item as Record<string, unknown>));
         })
       );
   }
@@ -58,12 +65,12 @@ export class ConsultationService {
     return {
       dateConsultation: p['dateTime'] ?? p['dateConsultation'],
       medecin: p['doctor'] ?? p['medecin'],
-      codeCim10: p['diagnosisCode'] ?? p['codeCim10'],
-      diagnostic: p['diagnosisCode'] ?? p['diagnostic'],
+      diagnosticCim10: p['diagnosisCode'] ?? p['diagnosticCim10'] ?? p['codeCim10'],
+      diagnosticLibelle: p['diagnosis'] ?? p['diagnosticLibelle'] ?? p['diagnostic'],
       traitement: p['treatment'] ?? p['traitement'],
       notes: p['notes'],
       statut: p['status'] ?? p['statut'],
-      prochainRendezVous: p['nextAppointment'] ?? p['prochainRendezVous'],
+      prochainRdv: p['nextAppointment'] ?? p['prochainRdv'] ?? p['prochainRendezVous'],
     };
   }
 }

@@ -152,6 +152,27 @@
             <div class="consult-field-label">Traitement</div>
             <p class="consult-field-value">{{ c.treatment }}</p>
           </ng-container>
+          <div
+            *ngIf="c.bloodPressure || c.temperature || c.heartRate || c.nextAppointment"
+            class="consult-meta-grid"
+          >
+            <div *ngIf="c.bloodPressure" class="consult-meta-item">
+              <span>Tension</span>
+              <strong>{{ c.bloodPressure }}</strong>
+            </div>
+            <div *ngIf="c.temperature" class="consult-meta-item">
+              <span>Température</span>
+              <strong>{{ c.temperature }}</strong>
+            </div>
+            <div *ngIf="c.heartRate" class="consult-meta-item">
+              <span>Fréquence cardiaque</span>
+              <strong>{{ c.heartRate }}</strong>
+            </div>
+            <div *ngIf="c.nextAppointment" class="consult-meta-item">
+              <span>Prochain RDV</span>
+              <strong>{{ c.nextAppointment }}</strong>
+            </div>
+          </div>
           <p *ngIf="c.notes" class="consult-notes">{{ c.notes }}</p>
         </div>
       </div>

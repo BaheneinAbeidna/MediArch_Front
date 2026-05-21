@@ -1,6 +1,7 @@
 import { StatusVariant } from './patient.model';
 
 export interface Consultation {
+  id?: number;
   date: string;
   doctor: string;
   diagnosisCode: string;
@@ -9,6 +10,10 @@ export interface Consultation {
   notes?: string;
   status: string;
   statusColor: StatusVariant;
+  nextAppointment?: string;
+  bloodPressure?: string;
+  temperature?: string;
+  heartRate?: string;
 }
 
 export interface TimelineEvent {
