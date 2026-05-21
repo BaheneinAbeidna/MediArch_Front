@@ -4,7 +4,7 @@
     <h2 class="page-title">Dossiers Patients</h2>
     <p class="page-subtitle">
       <ng-container *ngIf="patientCount() !== null; else countLoading">
-        {{ patientCount() | number:'1.0-0':'fr-FR' }} patients enregistrés
+        {{ patientCount() }} patients enregistrés
       </ng-container>
       <ng-template #countLoading>Chargement…</ng-template>
     </p>
@@ -108,7 +108,7 @@
   <!-- Pagination -->
   <div class="pagination">
     <span class="pagination__info">
-      Affichage {{ rangeStart }}–{{ rangeEnd }} sur {{ totalElements() | number:'1.0-0':'fr-FR' }} patients
+      Affichage {{ rangeStart }}–{{ rangeEnd }} sur {{ totalElements() }} patients
     </span>
     <div class="pagination__controls">
       <button

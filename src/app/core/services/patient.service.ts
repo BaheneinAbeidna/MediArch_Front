@@ -19,7 +19,9 @@ export class PatientService {
   private http = inject(HttpClient);
 
   getPatientCount(): Observable<number> {
-    return this.http.get<number>(apiUrl(API_ENDPOINTS.patients.count));
+    return this.http
+      .get<unknown>(apiUrl(API_ENDPOINTS.patients.count))
+      .pipe(map((data) => this.mapPatientCount(data)));
   }
 
   getPatientsPage(
@@ -130,5 +132,32 @@ export class PatientService {
 
   getImageryFileUrl(id: number | string): string {
     return apiUrl(API_ENDPOINTS.imageries.file(id));
+  }
+
+  private mapPatientCount(data: unknown): number {
+    if (typeof data === 'number') {
+      return data;
+    }
+
+    if (typeof data === 'string') {
+      return Number(data) || 0;
+    }
+
+    if (data && typeof data === 'object') {
+      const record = data as Record<string, unknown>;
+      const value =
+        record['count'] ??
+        record['total'] ??
+        record['totalElements'] ??
+        record['value'];
+
+      return typeof value === 'number'
+        ? value
+        : typeof value === 'string'
+          ? Number(value) || 0
+          : 0;
+    }
+
+    return 0;
   }
 }
