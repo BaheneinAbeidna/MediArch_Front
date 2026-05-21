@@ -1,0 +1,86 @@
+<div class="dialog-overlay" *ngIf="visible" (click)="close()">
+  <div class="dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+
+    <!-- Header -->
+    <div class="dialog-header">
+      <div>
+        <h3 id="dialog-title">Nouvelle consultation</h3>
+        <p>Patient: {{ patientName }} — {{ patientIpp }}</p>
+      </div>
+      <button class="dialog-close" type="button" (click)="close()" aria-label="Fermer">×</button>
+    </div>
+
+    <!-- Body -->
+    <div class="dialog-body" [formGroup]="form">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date et heure *</label>
+          <input class="form-input" type="datetime-local" formControlName="dateTime"/>
+        </div>
+        <div class="form-group">
+          <label>Médecin *</label>
+          <select class="form-select" formControlName="doctor">
+            <option>Dr. Mariam Ba</option>
+            <option>Dr. Fall</option>
+            <option>Dr. Niang</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Diagnostic CIM-10 *</label>
+        <input class="form-input" formControlName="diagnosisCode" placeholder="Rechercher un code CIM-10..."/>
+      </div>
+
+      <div class="form-group">
+        <label>Traitement prescrit *</label>
+        <textarea class="form-input" rows="3" formControlName="treatment"
+          placeholder="Médicaments, posologie, durée..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Notes cliniques</label>
+        <textarea class="form-input" rows="3" formControlName="notes"
+          placeholder="Observations, évolution, recommandations..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Statut du patient *</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" formControlName="status" value="stable"/> Stable
+            </label>
+            <label class="radio-label">
+              <input type="radio" formControlName="status" value="observation"/> En observation
+            </label>
+            <label class="radio-label">
+              <input type="radio" formControlName="status" value="critique"/> Critique
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Prochain RDV</label>
+          <input class="form-input" type="date" formControlName="nextAppointment"/>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="dialog-footer">
+      <span class="autosave-label">💾 Sauvegarde automatique activée</span>
+      <div class="dialog-actions">
+        <button class="btn-outline" type="button" (click)="close()">Annuler</button>
+        <button class="btn-primary" type="button" (click)="save()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Enregistrer
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

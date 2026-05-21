@@ -1,0 +1,135 @@
+<div class="auth-page">
+  <aside class="auth-brand">
+    <div class="auth-brand__logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <h1>MediArch</h1>
+        <span>Système Hospitalier</span>
+      </div>
+    </div>
+
+    <div class="auth-brand__content">
+      <h2>Créez votre accès MediArch</h2>
+      <p>
+        Inscrivez-vous avec un identifiant unique. Vous pouvez lier votre compte
+        à un profil médecin existant via son identifiant.
+      </p>
+    </div>
+
+    <p class="auth-brand__footer">© 2026 MediArch — Tous droits réservés</p>
+  </aside>
+
+  <section class="auth-form-panel">
+    <div class="auth-card">
+      <div class="auth-mobile-brand">
+        <h1>MediArch</h1>
+        <span>Système Hospitalier</span>
+      </div>
+
+      <div class="auth-card__header">
+        <h2>Inscription</h2>
+        <p>Créez un compte utilisateur MediArch</p>
+      </div>
+
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="auth-error" *ngIf="errorMessage()">{{ errorMessage() }}</div>
+
+        <div class="auth-field">
+          <label for="name">Nom</label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="ex. Dr. Martin Ba"
+            autocomplete="name"
+            [class.invalid]="form.controls.name.touched && form.controls.name.invalid"
+          />
+          <p class="auth-field-error" *ngIf="form.controls.name.touched && form.controls.name.invalid">
+            Nom requis (min. 2 caractères).
+          </p>
+        </div>
+
+        <div class="auth-field">
+          <label for="login">Identifiant</label>
+          <input
+            id="login"
+            type="text"
+            formControlName="login"
+            placeholder="ex. dr.ba"
+            autocomplete="username"
+            [class.invalid]="form.controls.login.touched && form.controls.login.invalid"
+          />
+          <p class="auth-field-error" *ngIf="form.controls.login.touched && form.controls.login.invalid">
+            Identifiant requis (min. 3 caractères).
+          </p>
+        </div>
+
+        <div class="auth-field">
+          <label for="role">Rôle</label>
+          <select id="role" formControlName="role">
+            <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+          </select>
+        </div>
+
+        <div class="auth-field">
+          <label for="medecinId">ID médecin (optionnel)</label>
+          <input
+            id="medecinId"
+            type="number"
+            formControlName="medecinId"
+            placeholder="Lier à un médecin existant"
+            min="1"
+          />
+          <p class="auth-field-hint">Laissez vide si aucun profil médecin à associer.</p>
+        </div>
+
+        <div class="auth-field">
+          <label for="password">Mot de passe</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="••••••••"
+            autocomplete="new-password"
+            [class.invalid]="form.controls.password.touched && form.controls.password.invalid"
+          />
+          <p class="auth-field-error" *ngIf="form.controls.password.touched && form.controls.password.hasError('minlength')">
+            Minimum 6 caractères.
+          </p>
+        </div>
+
+        <div class="auth-field">
+          <label for="confirmPassword">Confirmer le mot de passe</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            formControlName="confirmPassword"
+            placeholder="••••••••"
+            autocomplete="new-password"
+            [class.invalid]="form.touched && form.hasError('passwordMismatch')"
+          />
+          <p class="auth-field-error" *ngIf="form.touched && form.hasError('passwordMismatch')">
+            Les mots de passe ne correspondent pas.
+          </p>
+        </div>
+
+        <button
+          class="auth-submit"
+          type="submit"
+          [disabled]="loading()"
+        >
+          {{ loading() ? 'Inscription...' : 'Créer mon compte' }}
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Déjà inscrit ?
+        <a routerLink="/auth/login">Se connecter</a>
+      </p>
+    </div>
+  </section>
+</div>

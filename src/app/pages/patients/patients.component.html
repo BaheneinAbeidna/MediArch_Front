@@ -1,0 +1,112 @@
+<!-- Page header -->
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Dossiers Patients</h2>
+    <p class="page-subtitle">15 420 patients enregistrés</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn-outline" routerLink="/search">
+      <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      Recherche avancée
+    </a>
+    <button class="btn-primary" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5"  y1="12" x2="19" y2="12"/>
+      </svg>
+      Nouveau patient
+    </button>
+  </div>
+</div>
+
+<!-- Filter bar -->
+<div class="card filter-bar">
+  <!-- Search -->
+  <div class="filter-search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input
+      class="form-input"
+      style="padding-left:34px"
+      placeholder="Nom, prénom ou IPP..."
+      [(ngModel)]="searchQuery"
+      (input)="onSearch()"
+    />
+  </div>
+
+  <!-- Service select -->
+  <select class="form-select" style="width:180px" [(ngModel)]="selectedService" (change)="onSearch()">
+    <option *ngFor="let s of services" [value]="s">{{ s }}</option>
+  </select>
+
+  <!-- Status toggle -->
+  <div class="status-filters">
+    <button
+      *ngFor="let f of filters"
+      class="toggle-btn"
+      [class.active]="activeFilter === f.key"
+      (click)="applyFilter(f.key)"
+      type="button"
+    >{{ f.label }}</button>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Patient</th>
+        <th>Date naissance</th>
+        <th>Sexe</th>
+        <th>Groupe</th>
+        <th>Service</th>
+        <th>Statut</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        *ngFor="let p of filteredPatients(); trackBy: trackByIpp"
+        [routerLink]="['/dossier', p.id]"
+        style="cursor:pointer"
+      >
+        <td>
+          <div class="patient-cell">
+            <div class="p-avatar" [style.background]="p.color">{{ p.initials }}</div>
+            <div>
+              <div class="p-name">{{ p.name }}</div>
+              <div class="p-ipp">{{ p.ipp }}</div>
+            </div>
+          </div>
+        </td>
+        <td style="font-size:13px">{{ p.dateOfBirth }}</td>
+        <td style="font-size:13px">{{ p.gender === 'M' ? '♂ M' : '♀ F' }}</td>
+        <td><app-chip [label]="p.bloodGroup" variant="blue" /></td>
+        <td style="font-size:13px">{{ p.service }}</td>
+        <td><app-chip [label]="p.statusLabel" [variant]="p.status" /></td>
+        <td>
+          <a
+            class="btn-outline"
+            style="padding:4px 10px;font-size:11px"
+            [routerLink]="['/dossier', p.id]"
+            (click)="$event.stopPropagation()"
+          >Ouvrir</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <span class="pagination__info">
+      Affichage 1–{{ filteredPatients().length }} sur 15 420 patients
+    </span>
+    <div class="pagination__controls">
+      <button class="btn-outline" style="padding:5px 12px;font-size:12px" type="button">← Préc.</button>
+      <button class="btn-outline active-page" style="padding:5px 12px;font-size:12px" type="button">1</button>
+      <button class="btn-outline" style="padding:5px 12px;font-size:12px" type="button">2</button>
+      <button class="btn-outline" style="padding:5px 12px;font-size:12px" type="button">3</button>
+      <button class="btn-outline" style="padding:5px 12px;font-size:12px" type="button">Suiv. →</button>
+    </div>
+  </div>
+</div>

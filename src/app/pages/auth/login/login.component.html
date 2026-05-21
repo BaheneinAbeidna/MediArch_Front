@@ -1,0 +1,85 @@
+<div class="auth-page">
+  <aside class="auth-brand">
+    <div class="auth-brand__logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <h1>MediArch</h1>
+        <span>Système Hospitalier</span>
+      </div>
+    </div>
+
+    <div class="auth-brand__content">
+      <h2>Gestion des dossiers patients, simplifiée.</h2>
+      <p>
+        Accédez à vos dossiers, consultations et statistiques en toute sécurité.
+        Plateforme réservée au personnel médical autorisé.
+      </p>
+    </div>
+
+    <p class="auth-brand__footer">© 2026 MediArch — Tous droits réservés</p>
+  </aside>
+
+  <section class="auth-form-panel">
+    <div class="auth-card">
+      <div class="auth-mobile-brand">
+        <h1>MediArch</h1>
+        <span>Système Hospitalier</span>
+      </div>
+
+      <div class="auth-card__header">
+        <h2>Connexion</h2>
+        <p>Connectez-vous avec votre identifiant MediArch</p>
+      </div>
+
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="auth-error" *ngIf="errorMessage()">{{ errorMessage() }}</div>
+
+        <div class="auth-field">
+          <label for="login">Identifiant</label>
+          <input
+            id="login"
+            type="text"
+            formControlName="login"
+            placeholder="ex. dr.ba"
+            autocomplete="username"
+            [class.invalid]="form.controls.login.touched && form.controls.login.invalid"
+          />
+          <p class="auth-field-error" *ngIf="form.controls.login.touched && form.controls.login.hasError('required')">
+            L'identifiant est requis.
+          </p>
+          <p class="auth-field-error" *ngIf="form.controls.login.touched && form.controls.login.hasError('minlength')">
+            Minimum 3 caractères.
+          </p>
+        </div>
+
+        <div class="auth-field">
+          <label for="password">Mot de passe</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            [class.invalid]="form.controls.password.touched && form.controls.password.invalid"
+          />
+          <p class="auth-field-error" *ngIf="form.controls.password.touched && form.controls.password.hasError('required')">
+            Le mot de passe est requis.
+          </p>
+        </div>
+
+        <button class="auth-submit" type="submit" [disabled]="loading()">
+          {{ loading() ? 'Connexion...' : 'Se connecter' }}
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Pas encore de compte ?
+        <a routerLink="/auth/signup">Créer un compte</a>
+      </p>
+    </div>
+  </section>
+</div>

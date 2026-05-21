@@ -1,0 +1,68 @@
+import { StatusVariant } from './patient.model';
+
+export interface Consultation {
+  date: string;
+  doctor: string;
+  diagnosisCode: string;
+  diagnosis: string;
+  treatment: string;
+  notes?: string;
+  status: string;
+  statusColor: StatusVariant;
+}
+
+export interface TimelineEvent {
+  date: string;
+  title: string;
+  subtitle: string;
+  color: 'green' | 'amber' | 'red' | 'teal';
+}
+
+export interface Medication {
+  name: string;
+  dosage: string;
+  frequency: string;
+  status: 'active' | 'prn';
+}
+
+export interface VitalSign {
+  label: string;
+  value: string;
+  color: 'green' | 'navy';
+}
+
+export interface LabResult {
+  name: string;
+  value: string;
+  unit: string;
+  normalRange: string;
+  status: 'normal' | 'abnormal' | 'borderline';
+  statusLabel: string;
+}
+
+export interface ImagingItem {
+  type: 'radio' | 'irm' | 'scanner';
+  typeLabel: string;
+  title: string;
+  date: string;
+  doctor: string;
+}
+
+export interface PatientDocument {
+  name: string;
+  size: string;
+  date: string;
+  uploadedBy: string;
+  bgColor: string;
+  iconColor: string;
+}
+
+export interface ConsultationForm {
+  dateTime: string;
+  doctor: string;
+  diagnosisCode: string;
+  treatment: string;
+  notes: string;
+  status: 'stable' | 'observation' | 'critique';
+  nextAppointment: string;
+}

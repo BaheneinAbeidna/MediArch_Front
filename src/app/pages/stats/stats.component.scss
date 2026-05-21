@@ -1,0 +1,82 @@
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--gray-400);
+  margin-top: 2px;
+}
+
+/* KPI stat cards */
+.stat-card {
+  background: white;
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.stat-card__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--gray-400);
+  margin-bottom: 4px;
+}
+
+.stat-card__value {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--navy);
+
+  &--sm { font-size: 18px; }
+}
+
+.stat-card__trend {
+  font-size: 12px;
+  margin-top: 4px;
+
+  &.up      { color: var(--green); }
+  &.down    { color: var(--red);   }
+  &.teal    { color: var(--teal);  }
+  &.neutral { color: var(--gray-400); }
+}
+
+/* CIM badge */
+.cim-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  background: var(--teal-pale);
+  color: var(--teal);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* Trend labels */
+.trend-label {
+  font-weight: 500;
+
+  &--up      { color: var(--green); }
+  &--down    { color: var(--red);   }
+  &--neutral { color: var(--gray-400); }
+}
+
+/* Month labels under bar chart */
+.chart-months {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 0 2px;
+  font-size: 9px;
+  color: var(--gray-400);
+}

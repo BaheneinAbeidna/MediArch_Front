@@ -1,0 +1,125 @@
+<!-- Page header -->
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Statistiques épidémiologiques</h2>
+    <p class="page-subtitle">Analyse de l'activité hospitalière et des pathologies</p>
+  </div>
+  <button class="btn-outline" type="button">
+    <svg viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    Exporter rapport PDF
+  </button>
+</div>
+
+<!-- Period toggle -->
+<div class="date-toggle">
+  <button
+    *ngFor="let p of periods"
+    class="dt-btn"
+    [class.active]="activePeriod() === p.key"
+    type="button"
+    (click)="setPeriod(p.key)"
+  >{{ p.label }}</button>
+</div>
+
+<!-- KPI cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-card__label">Consultations totales</div>
+    <div class="stat-card__value">1 247</div>
+    <div class="stat-card__trend up">↑ +12% vs période préc.</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__label">Nouveaux patients</div>
+    <div class="stat-card__value">89</div>
+    <div class="stat-card__trend up">↑ +5% vs période préc.</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__label">Taux d'occupation</div>
+    <div class="stat-card__value">73%</div>
+    <div class="stat-card__trend down">↓ -2% vs période préc.</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__label">Pathologie principale</div>
+    <div class="stat-card__value stat-card__value--sm">Drépanocytose</div>
+    <div class="stat-card__trend teal">156 cas ce mois</div>
+  </div>
+</div>
+
+<!-- Charts row -->
+<div class="charts-row" style="margin-bottom:20px">
+
+  <!-- Horizontal bar chart -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Top 10 Pathologies — 30 jours</span>
+    </div>
+    <div class="horiz-bar" *ngFor="let b of horizBars; trackBy: trackByLabel">
+      <span class="hb-label">{{ b.label }}</span>
+      <div class="hb-track">
+        <div class="hb-fill" [style.width.%]="b.pct" [style.background]="b.color"></div>
+      </div>
+      <span class="hb-count">{{ b.count }}</span>
+    </div>
+  </div>
+
+  <!-- Monthly admissions bar chart -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Admissions mensuelles</span>
+    </div>
+    <div class="chart-bars">
+      <div
+        *ngFor="let b of monthBars"
+        class="cb"
+        [style.height.%]="b.heightPct"
+        [style.background]="b.highlight ? '#0D9488' : '#1A6B8A'"
+        [style.opacity]="b.highlight ? 1 : 0.7"
+      ></div>
+    </div>
+    <div class="chart-months">
+      <span>Jun</span><span>Aoû</span><span>Oct</span>
+      <span>Déc</span><span>Fév</span><span>Avr</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Summary table -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Tableau récapitulatif par pathologie</span>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Pathologie</th>
+        <th>Code CIM-10</th>
+        <th>Nb cas</th>
+        <th>Âge moyen</th>
+        <th>Ratio H/F</th>
+        <th>Tendance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of pathologyRows; trackBy: trackByCode">
+        <td style="font-weight:500">{{ r.name }}</td>
+        <td><span class="cim-badge">{{ r.code }}</span></td>
+        <td>{{ r.cases }}</td>
+        <td>{{ r.avgAge }}</td>
+        <td>{{ r.ratio }}</td>
+        <td>
+          <span
+            class="trend-label"
+            [class.trend-label--up]="r.trendClass === 'up'"
+            [class.trend-label--down]="r.trendClass === 'down'"
+            [class.trend-label--neutral]="r.trendClass === 'neutral'"
+          >{{ r.trend }}</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

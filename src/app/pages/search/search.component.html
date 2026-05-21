@@ -1,0 +1,160 @@
+<!-- Hero search -->
+<div class="search-hero">
+  <h2>Recherche de cas cliniques</h2>
+  <p>Trouvez des cas en quelques secondes — 15 420 dossiers indexés</p>
+  <div class="hero-search">
+    <div class="hero-input-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input
+        class="hero-input"
+        type="text"
+        placeholder="Pathologie, diagnostic CIM-10, médicament..."
+        [(ngModel)]="heroQuery"
+      />
+    </div>
+    <button class="hero-btn" type="button" (click)="runSearch()">Rechercher</button>
+  </div>
+</div>
+
+<!-- Advanced filters -->
+<div class="filters-card">
+  <button
+    class="filters-toggle"
+    [class.open]="filtersOpen"
+    type="button"
+    (click)="toggleFilters()"
+  >
+    <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+    Filtres avancés
+    <span class="chip teal" style="margin-left:8px;font-size:10px">{{ activeFilters().length }} actifs</span>
+    <svg class="toggle-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+  </button>
+
+  <div class="filters-body" *ngIf="filtersOpen">
+    <div class="form-group">
+      <label>Pathologie / CIM-10</label>
+      <input class="form-input" [(ngModel)]="pathology" placeholder="D57 — Drépanocytose..."/>
+    </div>
+
+    <div class="form-group">
+      <label>Âge</label>
+      <div style="display:flex;gap:6px">
+        <input class="form-input" style="width:50%" [(ngModel)]="ageMin" placeholder="Min"/>
+        <input class="form-input" style="width:50%" [(ngModel)]="ageMax" placeholder="Max"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Sexe</label>
+      <div class="toggle-group">
+        <button class="toggle-btn" [class.active]="gender === 'all'" (click)="setGender('all')" type="button">Tous</button>
+        <button class="toggle-btn" [class.active]="gender === 'M'"   (click)="setGender('M')"   type="button">M</button>
+        <button class="toggle-btn" [class.active]="gender === 'F'"   (click)="setGender('F')"   type="button">F</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Service</label>
+      <select class="form-select" [(ngModel)]="service">
+        <option>Tous les services</option>
+        <option>Pédiatrie</option>
+        <option>Médecine Interne</option>
+        <option>Urgences</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Période — Du</label>
+      <input class="form-input" type="date" [(ngModel)]="dateFrom"/>
+    </div>
+
+    <div class="form-group">
+      <label>Période — Au</label>
+      <input class="form-input" type="date" [(ngModel)]="dateTo"/>
+    </div>
+  </div>
+</div>
+
+<!-- Active filter chips -->
+<div class="active-chips" *ngIf="activeFilters().length">
+  <div class="filter-chip" *ngFor="let f of activeFilters()">
+    {{ f.label }}
+    <button type="button" (click)="removeFilter(f.id)" aria-label="Supprimer filtre">×</button>
+  </div>
+</div>
+
+<!-- Results header -->
+<div class="results-header">
+  <div class="results-count">
+    <span><strong>{{ results().length }}</strong> patients trouvés</span>
+    <small>Requête exécutée en 0.18s — INDEX diagnostic_cim10</small>
+  </div>
+  <div style="display:flex;gap:10px">
+    <button class="btn-outline" type="button" (click)="exportCsv()">
+      <svg viewBox="0 0 24 24">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Exporter CSV ({{ results().length }})
+    </button>
+  </div>
+</div>
+
+<!-- Results table -->
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" aria-label="Tout sélectionner"/></th>
+        <th>IPP</th>
+        <th>Patient</th>
+        <th>Âge</th>
+        <th>Diagnostic CIM-10</th>
+        <th>Dernière consult.</th>
+        <th>Statut</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        *ngFor="let r of results(); trackBy: trackByIpp"
+        [routerLink]="['/dossier', r.id]"
+        style="cursor:pointer"
+      >
+        <td><input type="checkbox" (click)="$event.stopPropagation()"/></td>
+        <td class="ipp-cell">{{ r.ipp }}</td>
+        <td>
+          <div class="patient-cell">
+            <div class="p-avatar" style="width:28px;height:28px;font-size:10px" [style.background]="r.color">
+              {{ r.initials }}
+            </div>
+            <span style="font-size:13px;font-weight:500">{{ r.name }}</span>
+          </div>
+        </td>
+        <td style="font-size:13px">{{ r.age }}</td>
+        <td style="font-size:12px;color:var(--gray-600)">{{ r.diagnosis }}</td>
+        <td style="font-size:12px">{{ r.lastConsult }}</td>
+        <td><app-chip [label]="r.statusLabel" [variant]="r.status" /></td>
+        <td>
+          <a
+            class="btn-outline"
+            style="padding:4px 10px;font-size:11px"
+            [routerLink]="['/dossier', r.id]"
+            (click)="$event.stopPropagation()"
+          >Voir</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  <div class="pagination-row">
+    <span style="font-size:12px;color:var(--gray-400)">1–{{ results().length }} sur {{ results().length }} résultats</span>
+    <div style="display:flex;gap:6px">
+      <button class="btn-outline" style="padding:5px 12px;font-size:12px;background:var(--teal);color:white;border-color:var(--teal)" type="button">1</button>
+      <button class="btn-outline" style="padding:5px 12px;font-size:12px" type="button">2</button>
+      <button class="btn-outline" style="padding:5px 12px;font-size:12px" type="button">Suiv. →</button>
+    </div>
+  </div>
+</div>

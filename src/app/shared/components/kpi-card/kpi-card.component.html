@@ -1,0 +1,21 @@
+<div class="kpi-card">
+  <div class="kpi-icon" [ngClass]="iconVariant">
+    <ng-content />
+  </div>
+  <div>
+    <div class="kpi-val">{{ value }}</div>
+    <div class="kpi-label">{{ label }}</div>
+    <div class="kpi-trend" [ngClass]="trendType">
+      <ng-container *ngIf="trendType === 'up'">
+        <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+      </ng-container>
+      <ng-container *ngIf="trendType === 'down'">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+      </ng-container>
+      <ng-container *ngIf="trendType === 'warn'">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </ng-container>
+      {{ trend }}
+    </div>
+  </div>
+</div>
